@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>婚禮出席回覆 | Wedding RSVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #FAF7F2;        /* 喜帖背景色：溫潤米白，可依 Canva 色碼調整 */
+      --text-color: #3E3A35;      /* 主文字色：深暖灰 */
+      --accent-color: #8C6D53;    /* 點綴與按鈕色：奶茶棕 */
+      --line-color: #C9BFA9;      /* 底線顏色 */
+      --required-color: #C85A53;  /* 必填星號紅 */
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      line-height: 1.7;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px 22px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--line-color);
+      padding-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      margin: 0 0 6px;
+    }
+    .header p {
+      font-size: 13px;
+      color: #7A7267;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .field {
+      margin-bottom: 24px;
+    }
+
+    .label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .label::before {
+      content: "· ";
+      color: var(--accent-color);
+    }
+    .label.required::before {
+      content: "* ";
+      color: var(--required-color);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"] {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--line-color);
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 15px;
+      color: var(--text-color);
+      font-family: inherit;
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="tel"]:focus,
+    input[type="number"]:focus {
+      border-bottom-color: var(--accent-color);
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    input[type="radio"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--accent-color);
+      border-radius: 50%;
+      margin: 0;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+    }
+    input[type="radio"]::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-color);
+      transform: scale(0);
+      transition: transform 0.15s ease-in-out;
+    }
+    input[type="radio"]:checked::before {
+      transform: scale(1);
+    }
+
+    /* 行內填空底線（有，___位 / 是，___張） */
+    .inline-input {
+      width: 52px !important;
+      text-align: center;
+      padding: 2px 4px !important;
+      margin: 0 2px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      background-color: var(--accent-color);
+      color: #FFF;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-family: inherit;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 48px 16px;
+    }
+    .success-box h2 {
+      font-size: 20px;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>出席意願回覆</h1>
+      <p>誠摯邀請您蒞臨分享我們的喜悅</p>
+    </div>
+
+    <form id="rsvpForm">
+      <div class="field">
+        <label class="label required">您的姓名</label>
+        <input type="text" name="name" placeholder="請輸入您的全名" required />
+      </div>
+
+      <div class="field">
+        <label class="label required">聯絡電話</label>
+        <input type="tel" name="phone" placeholder="例如：0912345678" required />
+      </div>
+
+      <div class="field">
+        <label class="label required">請填寫當天出席人數（包含自己唷）</label>
+        <input type="number" name="headcount" min="1" max="20" placeholder="請填寫數字，例如：2" required />
+      </div>
+
+      <div class="field">
+        <label class="label">請填寫同行者姓名，方便我們安排座位</label>
+        <input type="text" name="companions" placeholder="若無同行者可留空" />
+      </div>
+
+      <div class="field">
+        <label class="label required">請問您是由哪一方邀請的親友呢？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="side" value="男方親友" required /> 男方親友</label>
+          <label class="radio-option"><input type="radio" name="side" value="女方親友" /> 女方親友</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label required">請問出席賓客中是否有素食需求？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="vegChoice" value="無" required /> 無</label>
+          <label class="radio-option">
+            <input type="radio" name="vegChoice" value="有" id="vegYes" />
+            <span>有，</span>
+            <input type="number" id="vegCount" class="inline-input" min="1" max="20" />
+            <span>位</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label required">是否需要兒童座椅？</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="seatChoice" value="否" required /> 否</label>
+          <label class="radio-option">
+            <input type="radio" name="seatChoice" value="是" id="seatYes" />
+            <span>是，</span>
+            <input type="number" id="seatCount" class="inline-input" min="1" max="10" />
+            <span>張</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">送出出席回覆</button>
+    </form>
+
+    <div class="success-box" id="successBox">
+      <h2>已收到您的出席回覆</h2>
+      <p>非常期待在婚禮當天與您相見！</p>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "請貼上你的_GAS_網址";
+
+    // 當賓客直接在填空框打字時，自動幫他勾選對應的單選按鈕
+    document.getElementById("vegCount").addEventListener("focus", () => {
+      document.getElementById("vegYes").checked = true;
+    });
+    document.getElementById("seatCount").addEventListener("focus", () => {
+      document.getElementById("seatYes").checked = true;
+    });
+
+    document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "資料傳送中...";
+
+      const form = e.target;
+      const vegChoice = form.vegChoice.value;
+      const seatChoice = form.seatChoice.value;
+
+      const payload = {
+        name: form.name.value.trim(),
+        phone: form.phone.value.trim(),
+        headcount: form.headcount.value,
+        companions: form.companions.value.trim(),
+        side: form.side.value,
+        vegetarian: vegChoice === "有" ? `有，${document.getElementById("vegCount").value || 1} 位` : "無",
+        childSeat: seatChoice === "是" ? `是，${document.getElementById("seatCount").value || 1} 張` : "否"
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        form.style.display = "none";
+        document.getElementById("successBox").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (error) {
+        alert("送出時發生網路異常，請稍後再試一次！");
+        btn.disabled = false;
+        btn.textContent = "送出出席回覆";
+      }
+    });
+  </script>
+</body>
+</html>
