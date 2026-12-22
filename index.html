@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>婚禮喜帖與出席回覆 | Wedding Invitation & RSVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #FAF7F2;
+      --text-color: #3E3A35;
+      --accent-color: #8C6D53;
+      --line-color: #C9BFA9;
+      --required-color: #C85A53;
+      --muted-color: #7A7267;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-color);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 48px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      line-height: 1.7;
+      overflow-x: clip;
+    }
+
+    /* 頂部常駐跳轉按鈕列：永遠浮在最上層，點一下直接滑到表單 */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 10px 14px;
+      pointer-events: none; /* 讓左側透明區域不擋住喜帖畫面 */
+    }
+
+    .jump-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      background-color: rgba(140, 109, 83, 0.94);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-decoration: none;
+      box-shadow: 0 3px 10px rgba(62, 58, 53, 0.22);
+      cursor: pointer;
+    }
+
+    .jump-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 上半部：完整呈現 Canva 長條電子喜帖（400% 比例） */
+    .invitation-section {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0;
+      background: var(--bg-color);
+    }
+
+    .invitation-embed {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-top: 400%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg-color);
+      isolation: isolate;
+      touch-action: pan-y;
+    }
+
+    .invitation-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: block;
+    }
+
+    /* 下半部：RSVP 表單區 */
+    .rsvp-section {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 34px 16px 48px;
+      background: var(--bg-color);
+      scroll-margin-top: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 28px 22px;
+      background: #FCF9F5;
+      border: 1px solid rgba(201, 191, 169, 0.55);
+      border-radius: 8px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--line-color);
+      padding-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      margin: 0 0 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--muted-color);
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .field { margin-bottom: 24px; }
+
+    .label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .label::before {
+      content: "· ";
+      color: var(--accent-color);
+    }
+
+    .label.required::before {
+      content: "* ";
+      color: var(--required-color);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--line-color);
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 15px;
+      color: var(--text-color);
+      font-family: inherit;
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-bottom-color: var(--accent-color);
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    input[type="radio"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--accent-color);
+      border-radius: 50%;
+      margin: 0;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+    }
+
+    input[type="radio"]::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-color);
+      transform: scale(0);
+      transition: transform 0.15s ease-in-out;
+    }
+
+    input[type="radio"]:checked::before { transform: scale(1); }
+
+    .inline-input {
+      width: 52px !important;
+      text-align: center;
+      padding: 2px 4px !important;
+      margin: 0 2px;
+    }
+
+    #attendDetails {
+      display: none;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-color);
+      margin-top: 8px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      background-color: var(--accent-color);
+      color: #FFF;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-family: inherit;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 48px 16px;
+    }
+
+    .success-box h2 {
+      font-size: 20px;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    .setup-note {
+      margin: 18px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #D8C9B8;
+      border-radius: 5px;
+      color: #746657;
+      background: #F5F0E9;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (min-width: 700px) {
+      .invitation-section { max-width: 760px; }
+      .invitation-embed {
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(63, 69, 81, 0.12);
+      }
+      .rsvp-section { padding-top: 48px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #attendDetails { animation: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 右上角懸浮按鈕：任何時候點擊都直接滑到表單 -->
+  <div class="top-bar">
+    <button type="button" class="jump-btn" id="jumpToFormBtn">填寫出席回覆 ↓</button>
+  </div>
+
+  <main>
+    <!-- 上半部：一打開先完整看到 Canva 電子喜帖 -->
+    <section class="invitation-section" aria-label="婚禮電子喜帖">
+      <div class="invitation-embed">
+        <iframe
+          loading="eager"
+          title="Canva 婚禮電子喜帖"
+          src="https://www.canva.com/design/DAHec-_ceQk/SbCoi3iS4L4hSwZZ-tVazw/view?embed"
+          allowfullscreen
+          allow="fullscreen; autoplay">
+        </iframe>
+      </div>
+    </section>
+
+    <!-- 下半部：RSVP 表單 -->
+    <section class="rsvp-section" id="rsvp" aria-label="婚禮出席回覆">
+      <div class="container">
+        <div class="header">
+          <h1>出席意願回覆</h1>
+          <p>誠摯邀請您蒞臨分享我們的喜悅</p>
+        </div>
+
+        <form id="rsvpForm">
+          <!-- 1. 邀請方 -->
+          <div class="field">
+            <label class="label required">請問您是由哪一方邀請的親友呢？</label>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="side" value="男方親友" required /> 男方親友</label>
+              <label class="radio-option"><input type="radio" name="side" value="女方親友" /> 女方親友</label>
+            </div>
+          </div>
+
+          <!-- 2. 姓名 -->
+          <div class="field">
+            <label class="label required" for="guestName">您的姓名</label>
+            <input id="guestName" type="text" name="name" placeholder="請輸入您的全名" autocomplete="name" required />
+          </div>
+
+          <!-- 3. 是否出席 -->
+          <div class="field">
+            <label class="label required">請問您是否出席我們的婚宴？</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="attendance" value="當然可以！期待與你們相見" required />
+                <span>當然可以！期待與你們相見</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="attendance" value="很可惜當天無法出席，獻上滿滿祝福" />
+                <span>很可惜當天無法出席，獻上滿滿祝福</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 選擇出席後才展開的資料區 -->
+          <div id="attendDetails">
+            <!-- 4. 出席人數 -->
+            <div class="field">
+              <label class="label required" for="headcount">請填寫當天出席人數（包含自己唷）</label>
+              <input type="number" id="headcount" name="headcount" class="attend-req" min="1
